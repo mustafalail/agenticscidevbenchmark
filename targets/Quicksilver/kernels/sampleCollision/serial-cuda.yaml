@@ -1,0 +1,10 @@
+task_id: quicksilver-samplecollision-serial-cuda
+entry_file: NuclearData.cc
+kernel_name: sampleCollision
+problem_type: n_body
+programming_language: c++
+src_model: serial
+dst_model: cuda
+instruction: Translate the implementation of `sampleCollision` in `NuclearData.cc`
+  from Serial to CUDA. Preserve the original numerical behavior and produce a compilable
+  implementation that executes the translated computation on the target accelerator.

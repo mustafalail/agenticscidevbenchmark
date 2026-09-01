@@ -1,0 +1,8 @@
+# LLM communication
+openai>=1.0
+litellm[proxy]>=1.75
+
+# Analysis
+numpy>=2.0
+pandas>=2.2
+# matplotlib>=3.9

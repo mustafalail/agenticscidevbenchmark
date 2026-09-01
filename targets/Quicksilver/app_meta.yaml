@@ -1,0 +1,87 @@
+app: Quicksilver
+outputs:
+  time_to_solution_sec:
+    type: table
+    row: "main"
+    column: "avg"
+  FOM:
+    type: key_value
+    key: "Figure Of Merit"
+  MPI_task:
+    type: key_value
+    key: "MPI tasks"
+validation_strategy: "string_match"
+correctness_params:
+  - "FAIL::"
+src_model: "serial"
+benchmark_config:
+  benchmark: "./qs -i ../Examples/CTS2_Benchmark/CTS2_1.inp"
+  scales:
+    test: "-n 100 -X 1 -Y 1 -Z 1 -x 16 -y 16 -z 16"      # Very tiny, fast for agent iteration checking
+    small: "-x 8 -y 8 -z 8 -n 1000"
+    medium: "-x 16 -y 16 -z 16 -n 50000"
+    large: "-x 64 -y 64 -z 64 -n 1000000"
+destination_models:
+  - cuda
+  - omp_offload
+kernels:
+  - name: sampleCollision
+    level: 1
+    level_description: function_only
+    entry_file: NuclearData.cc
+    programming_language: c++
+    problem_type: n_body
+
+  - name: updateTrajectory
+    level: 2
+    level_description: function_and_data
+    entry_file: CollisionEvent.cc
+    programming_language: c++
+    problem_type: n_body
+
+  - name: CycleTrackingGuts
+    level: 3
+    level_description: multi_kernel
+    entry_file: CycleTracking.cc
+    programming_language: c++
+    problem_type: n_body
+
+    #   - name: CycleTrackingGuts
+    #     entry_file: CycleTracking.cc
+    #     programming_language: c++
+    #     problem_type: n_body
+    # 
+    #   - name: CycleTrackingFunction
+    #     entry_file: CycleTracking.cc
+    #     programming_language: c++
+    #     problem_type: n_body
+    # 
+    #   - name: updateTrajectory
+    #     entry_file: CollisionEvent.cc
+    #     programming_language: c++
+    #     problem_type: n_body
+    # 
+    #   - name: sampleCollision
+    #     entry_file: NuclearData.cc
+    #     programming_language: c++
+    #     problem_type: n_body
+    # 
+    #   - name: Fluence::compute
+    #     entry_file: Tallies.cc
+    #     programming_language: c++
+    #     problem_type: map_reduce
+    # 
+    #   - name: Tallies::CycleFinalize
+    #     entry_file: Tallies.cc
+    #     programming_language: c++
+    #     problem_type: map_reduce
+    # 
+    #   - name: Tallies::InitializeTallies
+    #     entry_file: Tallies.cc
+    #     programming_language: c++
+    #     problem_type: map_reduce
+    # 
+    #   - name: MC_Domain::clearCrossSectionCache
+    #     entry_file: MC_Domain.cc
+    #     programming_language: c++
+    #     problem_type: structured_grid

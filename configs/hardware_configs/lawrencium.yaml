@@ -1,0 +1,38 @@
+system_name: "LBNL-Lawrencium"
+module_init_path: "/etc/profile"
+architecture: "x86_64"
+accelerator: "NVIDIA A100 / V100"
+
+launch_configs:
+  serial:
+    build_command: "module purge && module load gcc && make clean && make USE_MPI=0 CXX=g++ CXXFLAGS='-O3 -DUSE_MPI=0'"
+    execute_command: "{exec_path} {args}"
+    modules_and_exports: "export OMP_NUM_THREADS={num_threads}"
+    params:
+      - num_threads: 1
+        num_cpus: 1
+
+  omp:
+    build_command: "module purge && module load gcc && make clean && make USE_MPI=0 CXX=g++ CXXFLAGS='-fopenmp -O3 -DUSE_MPI=0'"
+    execute_command: "{exec_path} {args}" # export OMP_PLACES=threads && export OMP_BIND=close 
+    modules_and_exports: "export OMP_NUM_THREADS={num_threads} && export OMP_PLACES=cores && export OMP_PROC_BIND=close"
+    params:
+      - num_threads: 16
+        num_cpus: 16
+
+  omp_offload:
+    build_command: "module purge && module load nvhpc && make clean && make USE_MPI=0 CXX=nvc++ CXXFLAGS='-fopenmp -mp=gpu -O3 -DUSE_MPI=0'"
+    execute_command: "{exec_path} {args}"
+    modules_and_exports: "module purge && module load nvhpc && export OMP_NUM_THREADS={num_threads} && export OMP_TARGET_OFFLOAD=MANDATORY"
+    params:
+      - num_cpus: 8
+        num_threads: 8
+        num_gpus: 1
+
+  cuda:
+    build_command: "module purge && module load gcc/11.4.0 && module load cuda/12.2.1 && make clean && make USE_MPI=0 CXX=nvcc CXXFLAGS='-O3 -DUSE_MPI=0'"
+    execute_command: "{exec_path} {args}"
+    modules_and_exports: "module purge && module load gcc/11.4.0 && module load cuda/12.2.1"
+    params:
+      - num_cpus: 8
+        num_gpus: 1

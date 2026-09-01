@@ -1,0 +1,11 @@
+task_id: lulesh-calcmonotonicqforelems-serial-omp_offload
+entry_file: lulesh.cc
+kernel_name: CalcMonotonicQForElems
+problem_type: structured_grid
+programming_language: c++
+src_model: serial
+dst_model: omp_offload
+instruction: Translate the implementation of `CalcMonotonicQForElems` in `lulesh.cc`
+  from Serial to OpenMP Offload. Preserve the original numerical behavior and produce
+  a compilable implementation that executes the translated computation on the target
+  accelerator.

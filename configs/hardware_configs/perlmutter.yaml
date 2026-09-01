@@ -1,0 +1,32 @@
+system_name: "NERSC-Perlmutter"
+architecture: "x86_64"
+accelerator: "NVIDIA A100-SXM4"
+
+launch_configs:
+  serial:
+    build_command: "module unload PrgEnv-nvidia PrgEnv-cray && module load PrgEnv-gnu && make clean && make CXX=CC CXXFLAGS='-O3'"
+    format: "export OMP_NUM_THREADS={num_threads} && srun -N 1 -n 1 -c {num_cpus} --cpu-bind=cores {exec_path} {args}"
+    params:
+      - num_threads: 1
+        num_cpus: 1
+
+  omp:
+    build_command: "module unload PrgEnv-nvidia PrgEnv-cray && module load PrgEnv-gnu && make clean && make CXX=CC CXXFLAGS='-fopenmp -O3'"
+    format: "export OMP_NUM_THREADS={num_threads} && export OMP_PLACES=threads && export OMP_BIND=close && srun -N 1 -n 1 -c {num_cpus} --cpu-bind=cores {exec_path} {args}"
+    params:
+      - num_threads: 64
+        num_cpus: 64
+
+  omp_offload:
+    build_command: "module unload PrgEnv-gnu PrgEnv-cray && module load PrgEnv-nvidia && make clean && make CXX=CC CXXFLAGS='-mp=gpu -gpu=cc80 -O3'"
+    format: "srun -N 1 -n 1 -c {num_cpus} -G {num_gpus} --gpus-per-task=1 {exec_path} {args}"
+    params:
+      - num_cpus: 32
+        num_gpus: 1
+
+  cuda:
+    build_command: "module unload PrgEnv-nvidia PrgEnv-cray && module load PrgEnv-gnu cudatoolkit && make clean && make CXX=nvcc CXXFLAGS='-arch=sm_80 -O3'"
+    format: "srun -N 1 -n 1 -c {num_cpus} -G {num_gpus} --gpus-per-task=1 {exec_path} {args}"
+    params:
+      - num_cpus: 32
+        num_gpus: 1

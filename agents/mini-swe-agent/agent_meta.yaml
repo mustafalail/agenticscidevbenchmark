@@ -1,0 +1,12 @@
+agent:
+  agent_name: "mini-swe-agent"
+  agent_organization: "Standford"
+  llm_model: "lbl/cborg-coder"
+  llm_organization: "cborg"
+  is_promptable: True
+  
+  execute_command: "mini --task {task} --model openai/lbl/cborg-coder --environment-class local --yolo"
+  
+  required_env_vars:
+    - "OPENAI_API_KEY"
+    - "OPENAI_API_BASE"

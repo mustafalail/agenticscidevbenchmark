@@ -1,0 +1,90 @@
+app: Lulesh
+outputs:
+  time_to_solution_sec:
+    type: key_value
+    key: "Elapsed time"
+  FOM:
+    type: key_value
+    key: "FOM"
+  MPI_task:
+    type: key_value
+    key: "MPI tasks"
+validation_strategy: "reference_threshold_diff"
+numerical_tolerance: 1.0e-7
+correctness_params:
+  - "MaxAbsDiff"
+  - "TotalAbsDiff"
+  - "MaxRelDiff"
+  - "Final Origin Energy"
+src_model: "serial"
+benchmark_config:
+  benchmark: "./lulesh2.0"
+  scales:
+    test: "-s 10 -i 5"      # Very tiny, fast for agent iteration checking
+    small: "-s 30 -i 100"    # Fits on a local pc (27,000 elements)
+    medium: "-s 50 -i 250"    # Standard evaluation run (125,000 elements)
+    large: "-s 120 -i 500"
+destination_models:
+  - cuda
+  - omp_offload
+kernels:
+  - name: CalcVelocityForNodes
+    level: 2
+    level_description: function_and_data
+    entry_file: lulesh.cc
+    programming_language: c++
+    problem_type: structured_grid
+
+  - name: CalcMonotonicQForElems
+    level: 3
+    level_description: multi_kernel
+    entry_file: lulesh.cc
+    programming_language: c++
+    problem_type: structured_grid
+
+  - name: CalcVolumeForceForElems
+    level: 3
+    level_description: multi_kernel
+    entry_file: lulesh.cc
+    programming_language: c++
+    problem_type: unstructured_grid
+
+    #  - name: CalcAccelerationForNodes
+    #    entry_file: lulesh.cc
+    #    programming_language: c++
+    #    problem_type: structured_grid
+    #
+    #  - name: CalcVelocityForNodes
+    #    entry_file: lulesh.cc
+    #    programming_language: c++
+    #    problem_type: structured_grid
+    #
+    #  - name: CalcPositionForNodes
+    #    entry_file: lulesh.cc
+    #    programming_language: c++
+    #    problem_type: structured_grid
+    #
+    #  - name: CalcVolumeForceForElems
+    #    entry_file: lulesh.cc
+    #    programming_language: c++
+    #    problem_type: unstructured_grid
+    #
+    #  - name: CalcStressForElems
+    #    entry_file: lulesh.cc
+    #    programming_language: c++
+    #    problem_type: unstructured_grid
+    #
+    #  - name: IntegrateStressForElems
+    #    entry_file: lulesh.cc
+    #    programming_language: c++
+    #    problem_type: unstructured_grid
+    #
+    #  - name: CalcHourglassControlForElems
+    #    entry_file: lulesh.cc
+    #    programming_language: c++
+    #    problem_type: unstructured_grid
+    #
+    #  - name: CalcMonotonicQForElems
+    #    entry_file: lulesh.cc
+    #    programming_language: c++
+    #    problem_type: structured_grid

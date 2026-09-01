@@ -1,0 +1,11 @@
+task_id: quicksilver-updatetrajectory-serial-omp_offload
+entry_file: CollisionEvent.cc
+kernel_name: updateTrajectory
+problem_type: n_body
+programming_language: c++
+src_model: serial
+dst_model: omp_offload
+instruction: Translate the implementation of `updateTrajectory` in `CollisionEvent.cc`
+  from Serial to OpenMP Offload. Preserve the original numerical behavior and produce
+  a compilable implementation that executes the translated computation on the target
+  accelerator.

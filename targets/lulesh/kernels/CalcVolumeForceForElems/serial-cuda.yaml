@@ -1,0 +1,10 @@
+task_id: lulesh-calcvolumeforceforelems-serial-cuda
+entry_file: lulesh.cc
+kernel_name: CalcVolumeForceForElems
+problem_type: unstructured_grid
+programming_language: c++
+src_model: serial
+dst_model: cuda
+instruction: Translate the implementation of `CalcVolumeForceForElems` in `lulesh.cc`
+  from Serial to CUDA. Preserve the original numerical behavior and produce a compilable
+  implementation that executes the translated computation on the target accelerator.
